@@ -5,13 +5,13 @@
 #
 #  - optional-unit variants for each fixture (Matter; Matter + Postgres + backup timer)
 #  - the generated ExecStart of homeassistant.service equals tests/golden/<fixture>.execstart,
-#    which pins behaviour parity with the legacy `podman create` on toypark1234
+#    which pins behaviour parity with the legacy `podman create` on the second host
 #  - what the computed lines render to, per fixture
 #  - bad env values make the render fail
 # shellcheck disable=SC2154 # base, WORK, REPO, VARS come from tests/dryrun.sh
 
 opt_matter=("$REPO"/quadlet/optional/homeassistant-matter.container "$REPO"/quadlet/optional/homeassistant-matter-data.volume)
-run_variant fixture-toypark1234+matter "$REPO/tests/fixtures/toypark1234.env" "${base[@]}" "${opt_matter[@]}"
+run_variant fixture-second-host+matter "$REPO/tests/fixtures/second-host.env" "${base[@]}" "${opt_matter[@]}"
 run_variant fixture-unprivileged-zigbee+optional "$REPO/tests/fixtures/unprivileged-zigbee.env" "${base[@]}" "$REPO"/quadlet/optional/*
 
 # check <description> <command...>: one local assertion, counted like a variant
@@ -51,7 +51,7 @@ done
 
 echo "== rendered values"
 ex=$WORK/example+optional/out
-tp=$WORK/fixture-toypark1234+matter/out
+tp=$WORK/fixture-second-host+matter/out
 up=$WORK/fixture-unprivileged-zigbee+optional/out
 check "example: default config dir" has_line "$ex/homeassistant.container" 'Volume=%h/homeassistant/config:/config:rw'
 check "example: privileged" has_line "$ex/homeassistant.container" 'PodmanArgs=--privileged'
@@ -59,12 +59,12 @@ check "example: follows the host time zone" has_line "$ex/homeassistant.containe
 check "example: no devices" has_line "$ex/homeassistant.container" '# no devices passed (HA_ZIGBEE_DEVICE and HA_EXTRA_DEVICES are empty)'
 check "example: Matter API on loopback" has_line "$ex/homeassistant-matter.container" 'Environment=LISTEN_ADDRESS=127.0.0.1'
 check "example: Postgres on loopback 15432" has_line "$ex/homeassistant-db.container" 'PublishPort=127.0.0.1:15432:5432'
-check "toypark: adopts ~/ha-config" has_line "$tp/homeassistant.container" 'Volume=%h/ha-config:/config:rw'
-check "toypark: privileged" has_line "$tp/homeassistant.container" 'PodmanArgs=--privileged'
-check "toypark: Zigbee by-id mapping" has_line "$tp/homeassistant.container" \
+check "second host: adopts ~/ha-config" has_line "$tp/homeassistant.container" 'Volume=%h/ha-config:/config:rw'
+check "second host: privileged" has_line "$tp/homeassistant.container" 'PodmanArgs=--privileged'
+check "second host: Zigbee by-id mapping" has_line "$tp/homeassistant.container" \
   'AddDevice=/dev/serial/by-id/usb-ITEAD_SONOFF_Zigbee_3.0_USB_Dongle_Plus_V2_20230803153503-if00:/dev/ttyACM0:rwm'
-check "toypark: no Timezone= (UTC, as the legacy container)" no_line "$tp/homeassistant.container" '^Timezone='
-check "toypark: no /run/dbus" no_line "$tp/homeassistant.container" '^Volume=/run/dbus'
+check "second host: no Timezone= (UTC, as the legacy container)" no_line "$tp/homeassistant.container" '^Timezone='
+check "second host: no /run/dbus" no_line "$tp/homeassistant.container" '^Volume=/run/dbus'
 check "unprivileged: keep-groups instead of --privileged" has_line "$up/homeassistant.container" 'PodmanArgs=--group-add=keep-groups'
 check "unprivileged: no --privileged" no_line "$up/homeassistant.container" '^PodmanArgs=--privileged'
 check "unprivileged: extra device" has_line "$up/homeassistant.container" 'AddDevice=/dev/ttyACM1:/dev/ttyACM1:rwm'
@@ -78,11 +78,11 @@ check "backup timer runs the checkout via %h or a non-home path" \
   no_line "$ex/homeassistant-backup.service" "^ExecStart=.*${HOME}/"
 
 echo "== bad values fail to render"
-# bad_render <description> <KEY=VALUE>...: copy the toypark fixture, override keys, expect failure
+# bad_render <description> <KEY=VALUE>...: copy the second-host fixture, override keys, expect failure
 bad_render() {
   local desc=$1 kv f=$WORK/bad.env
   shift
-  cp "$REPO/tests/fixtures/toypark1234.env" "$f"
+  cp "$REPO/tests/fixtures/second-host.env" "$f"
   for kv in "$@"; do
     grep -v "^${kv%%=*}=" "$f" >"$f.tmp" || true
     printf '%s\n' "$kv" >>"$f.tmp"

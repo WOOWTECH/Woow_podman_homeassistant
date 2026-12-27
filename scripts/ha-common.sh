@@ -107,7 +107,7 @@ ha_units_installed() {
 }
 
 # ha_legacy_units <container>: hand-written user units whose Exec lines start or stop that
-# container by name (podman-ha.service on toypark1234). Backup copies (*.bak) never match.
+# container by name (podman-ha.service on the second host). Backup copies (*.bak) never match.
 ha_legacy_units() {
   local name=${1//./\\.} f
   [[ -d $HA_SD_USER_DIR ]] || return 0
@@ -259,7 +259,7 @@ ha_confirm() {
 # ha_legacy_capture <backup dir> <container>: write the rollback copy of the legacy
 # container. --commit is deliberate: Home Assistant pip-installs the requirements of every
 # configured integration into /usr/local inside its own container, so the writable layer is
-# real state (about 48 MB and ~2900 files on the live woowtechopenclaw container). Committing
+# real state (about 48 MB and ~2900 files in the reference machine's live container). Committing
 # it to a local image first is the only way a recreate starts from what actually ran, instead
 # of from a bare image that has to re-install every dependency before HA comes up.
 ha_legacy_capture() {
