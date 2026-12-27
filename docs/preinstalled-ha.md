@@ -94,7 +94,7 @@ python3 scripts/build-preinstalled.py --rebrand ~/ha-rebrand
   與 onboarding HTML 不含原版產品名稱。正式服務以冷備份與自動回滾流程
   從 `r3` 切到 `r4`；切換後 23 項 smoke check 與 29 項部署腳本測試通過。
   HA API 回報 Core `2026.9.1`、161 個已載入元件；從另一台
-  `192.168.2.121` 區網主機存取 `192.168.2.46:8123/manifest.json`
+  區網主機存取 `<HA 主機區網 IP>:8123/manifest.json`
   回 200。已登入瀏覽器畫面的品牌驗收仍需在瀏覽器強制重新載入後確認。
 - 2026.9.1 `r3` 本機映像在全新隔離設定目錄通過 `homeassistant --script
   check_config`；`/manifest.json`、favicon、Config Editor JS 與 Mushroom JS

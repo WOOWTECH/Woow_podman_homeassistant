@@ -2,7 +2,7 @@
 
 ## 環境與界線
 
-- 正式服務：`192.168.2.46:8123`，HA Core 2026.9.1；HA-MCP 7.14.2 只監聽本機 `127.0.0.1:9584/mcp`。已在 Codex 註冊 `homeassistant-local`，完成 MCP 初始化、工具清單與 `sun.sun` 狀態讀取。
+- 正式服務：`<HA 主機區網 IP>:8123`，HA Core 2026.9.1；HA-MCP 7.14.2 只監聽本機 `127.0.0.1:9584/mcp`。已在 Codex 註冊 `homeassistant-local`，完成 MCP 初始化、工具清單與 `sun.sun` 狀態讀取。
 - 實際已啟用的正式自製整合只有 `config_editor`。預裝 22 個 custom components 並不表示 22 個都在正式服務執行。
 - 寫入、重啟與跨節點操作在兩個臨時 HA 容器進行（`18123` 與 `18124`）；各有臨時測試帳號與 MCP。測試帳號、token、容器及資料目錄在測試完成後刪除。
 - 正式服務只做不改設定的 MCP 查詢、設定流程開啟後中止、靜態資源 HTTP 核對及升版 smoke test。所有正式設定流程測試前後的 config entry 數量皆為 11。
@@ -42,7 +42,7 @@
 
 ## 正式服務升版驗收
 
-正式 HA 先從 `r5` 升到 `r6`，再從 `r6` 升到 `r7`；兩次皆先完成約 28 MB 冷備份，升版後各有 23 項 smoke check 通過、0 項失敗。最終 `homeassistant` 與 `homeassistant-mcp` 執行 `2026.9.1-r7`，Matter 容器維持既有版本，三個容器的 Podman healthcheck 都是 `healthy`。`192.168.2.46:8123/manifest.json` 從主機網卡回 HTTP 200。
+正式 HA 先從 `r5` 升到 `r6`，再從 `r6` 升到 `r7`；兩次皆先完成約 28 MB 冷備份，升版後各有 23 項 smoke check 通過、0 項失敗。最終 `homeassistant` 與 `homeassistant-mcp` 執行 `2026.9.1-r7`，Matter 容器維持既有版本，三個容器的 Podman healthcheck 都是 `healthy`。`<HA 主機區網 IP>:8123/manifest.json` 從主機網卡回 HTTP 200。
 
 最終 HA-MCP 重新初始化成功，列出 72 個工具，可讀 `sun.sun`；HA API 回報 Core 2026.9.1，設定項目仍為 11 個，已載入的自製整合仍只有 `config_editor`。正式設定目錄中已確認包含遠端代理快取與 RF entity-service schema 兩項修補。升級備份留在主機 `backups/homeassistant/ha-pre-upgrade-2026.9.1-20261110-183015/backup`。
 
