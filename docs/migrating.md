@@ -130,7 +130,7 @@ path applies, and `migration.env` records the one that was used.
 
 The capture uses `ql_capture_container --commit`. Home Assistant pip-installs the requirements
 of every configured integration into `/usr/local` **inside its own container**: the live
-`woowtechopenclaw` container carries about 48 MB and ~2900 files there. `--commit` puts that
+container on the reference machine carries about 48 MB and ~2900 files there. `--commit` puts that
 writable layer into a local image first, so a rollback starts from what actually ran instead of
 from a bare image that has to re-install every dependency before HA comes up. What still does
 not survive is the container id and the IP/MAC lease; the `/config` bind mount is untouched
@@ -141,9 +141,9 @@ socket, `podman play`) records no create command, so there is nothing to replay.
 needs the capture path the migration refuses in step 1, while Home Assistant is still running,
 rather than discovering it after the stop.
 
-Today `homeassistant` is `unless-stopped` on `woowtechopenclaw` and `podman-restart.service` is
-disabled on `toypark1234`, so both hosts take the `rename` path. The capture path exists because
-a policy can change and the script can be run on another host.
+Today `homeassistant` is `unless-stopped` on the reference machine and `podman-restart.service`
+is disabled on the second host, so both hosts take the `rename` path. The capture path exists
+because a policy can change and the script can be run on another host.
 
 ## Rolling back
 

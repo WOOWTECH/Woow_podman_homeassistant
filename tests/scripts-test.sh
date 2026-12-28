@@ -516,7 +516,7 @@ EOF
 # ================================================================================================
 # migrate-legacy.sh
 # ================================================================================================
-setup_legacy() { # the toypark1234 shape: privileged, host network, a by-id device, its own unit
+setup_legacy() { # the second-host shape: privileged, host network, a by-id device, its own unit
   mk_repo
   mk_config_dir
   mk_image ghcr.io/home-assistant/home-assistant:stable "$PIN_VER" sha256:legacy
@@ -527,7 +527,7 @@ setup_legacy() { # the toypark1234 shape: privileged, host network, a by-id devi
   mk_legacy_unit
   set_http http://127.0.0.1:8123/manifest.json 200
 }
-# the woowtechopenclaw shape: podman-restart.service enabled, so at boot the user manager runs
+# the reference-machine shape: podman-restart.service enabled, so at boot the user manager runs
 # `podman start --all --filter restart-policy=always`
 enable_restart_unit() {
   mkdir -p "$SHIM_STATE/units/podman-restart.service"
@@ -607,7 +607,7 @@ t_migrate_then_rollback() {
   eq "$(sed -n 's/^STATUS=//p' "$B/migration.env")" rolled-back "recorded status after the rollback"
 }
 
-# ---- the legacy rollback model: rename (toypark) vs capture (openclaw) ------------------------
+# ---- the legacy rollback model: rename (second host) vs capture (reference machine) ----------
 t_migrate_keeps_the_rename_path_when_the_restart_unit_is_disabled() {
   need_quadlet
   setup_legacy restart=always # even an `always` container: nothing starts it at boot here
